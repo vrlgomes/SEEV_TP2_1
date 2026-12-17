@@ -1433,73 +1433,75 @@ static void vTask_GPS(void *pvParameters) {
 			vTaskDelay(xTicksToWait/10);
 		}
 	//MUTEX//
-			if( gps.date.isValid()		){
-				xSendStructure.day		= (int)gps.date.day();
-				xSendStructure.month	= (int)gps.date.month();
-			}
-			if( gps.time.isValid()		){
-				xSendStructure.hour		= (int)gps.time.hour() - 1;		//GreeWhitch
-				if (xSendStructure.hour == -1)
-					xSendStructure.hour = 12;
-				xSendStructure.minute	= (int)gps.time.minute();
-			}
-			if( gps.satellites.isValid()){
-				xSendStructure.satellite= (int)gps.satellites.value();
-			}
-			if( gps.hdop.isValid()		){
-				Serial.println("vTask_GPS	if (gps.hdop.isValid)");
-			}
-			else{
-				Serial.println("Algo de errado se passou-se com o Almanaque, Morty!!!");
-			}
-			if(running){
-				xSemaphoreTake(xMutex, portMAX_DELAY);
-				{
-					if ( gps.location.isValid()	){
-						lat2	= gps.location.lat();
-						long2	= gps.location.lng();
+		if( gps.date.isValid()		){
+			xSendStructure.day		= (int)gps.date.day();
+			xSendStructure.month	= (int)gps.date.month();
+		}
+		if( gps.time.isValid()		){
+			xSendStructure.hour		= ((int)gps.time.hour() - 1);		//GreenWhitch MediteRainIan
+			if (xSendStructure.hour == -1)
+				xSendStructure.hour = 11;
+			if (xSendStructure.hour == 0)
+				xSendStructure.hour = 12;
+			xSendStructure.minute	= (int)gps.time.minute();
+		}
+		if( gps.satellites.isValid()){
+			xSendStructure.satellite= (int)gps.satellites.value();
+		}
+		if( gps.hdop.isValid()		){
+			Serial.println("vTask_GPS	if (gps.hdop.isValid)");
+		}
+		else{
+			Serial.println("Algo de errado se passou-se com o Almanaque, Morty!!!");
+		}
+		if(running){
+			xSemaphoreTake(xMutex, portMAX_DELAY);
+			{
+				if ( gps.location.isValid()	){
+					lat2	= gps.location.lat();
+					long2	= gps.location.lng();
 
-						xSendStructure.km 		+= (float)gps.distanceBetween(lat1, long1, lat2, long2) / 1000; //[km]
-						xSendStructure.km_odo	+= (float)gps.distanceBetween(lat1, long1, lat2, long2) / 1000;
+					xSendStructure.km 		+= (float)gps.distanceBetween(lat1, long1, lat2, long2) / 1000; //[km]
+					xSendStructure.km_odo	+= (float)gps.distanceBetween(lat1, long1, lat2, long2) / 1000;
 
-						lat1	= lat2;
-						long1	= long2;
-					}
-					if( gps.speed.isValid()	){
-						xSendStructure.velc		= (float)gps.speed.kmph();
-					}
-					Serial.print("vTask_GPS	lat1: ");		Serial.println(lat1);
-					Serial.print("vTask_GPS	long1: ");		Serial.println(long1);
-					Serial.print("vTask_GPS	lat2: ");		Serial.println(lat2);
-					Serial.print("vTask_GPS	long2: ");		Serial.println(long2);
-					Serial.print("vTask_GPS	km: ");			Serial.println(xSendStructure.km);
-					Serial.print("vTask_GPS	km_odo: ");		Serial.println(xSendStructure.km_odo);
-					Serial.print("vTask_GPS	day: ");		Serial.println(xSendStructure.day);
-					Serial.print("vTask_GPS	month: ");		Serial.println(xSendStructure.month);
-					Serial.print("vTask_GPS	hour: ");		Serial.println(xSendStructure.hour);
-					Serial.print("vTask_GPS	minute: ");		Serial.println(xSendStructure.minute);
-					Serial.print("vTask_GPS	satellite: ");	Serial.println(xSendStructure.satellite);
-					Serial.print("vTask_GPS	velc: ");		Serial.println(xSendStructure.velc);
-					Serial.print("vTask_GPS	lat1: ");		Serial.println(lat1);
-					Serial.print("vTask_GPS	long1: ");		Serial.println(long1);
-
-					xStatus = xQueueSendToBack(xQueue_Dados_GPS, &xSendStructure, xTicksToWait);
-					if(xStatus == pdPASS)
-						Serial.println("vTask_GPS:	xStatus	sent: xQueue_Dados_GPS");
-					else
-						Serial.println("vTask_GPS:	xStatus : Could not send to the queue: xQueue_Dados_GPS.\r\n");
+					lat1	= lat2;
+					long1	= long2;
 				}
-				xSemaphoreGive(xMutex);
-			//FIM MUTEX
-			}
-			else{
-				xSendStructure.velc	= 0;
+				if( gps.speed.isValid()	){
+					xSendStructure.velc		= (float)gps.speed.kmph();
+				}
+				Serial.print("vTask_GPS	lat1: ");		Serial.println(lat1);
+				Serial.print("vTask_GPS	long1: ");		Serial.println(long1);
+				Serial.print("vTask_GPS	lat2: ");		Serial.println(lat2);
+				Serial.print("vTask_GPS	long2: ");		Serial.println(long2);
+				Serial.print("vTask_GPS	km: ");			Serial.println(xSendStructure.km);
+				Serial.print("vTask_GPS	km_odo: ");		Serial.println(xSendStructure.km_odo);
+				Serial.print("vTask_GPS	day: ");		Serial.println(xSendStructure.day);
+				Serial.print("vTask_GPS	month: ");		Serial.println(xSendStructure.month);
+				Serial.print("vTask_GPS	hour: ");		Serial.println(xSendStructure.hour);
+				Serial.print("vTask_GPS	minute: ");		Serial.println(xSendStructure.minute);
+				Serial.print("vTask_GPS	satellite: ");	Serial.println(xSendStructure.satellite);
+				Serial.print("vTask_GPS	velc: ");		Serial.println(xSendStructure.velc);
+				Serial.print("vTask_GPS	lat1: ");		Serial.println(lat1);
+				Serial.print("vTask_GPS	long1: ");		Serial.println(long1);
+
 				xStatus = xQueueSendToBack(xQueue_Dados_GPS, &xSendStructure, xTicksToWait);
-				if( xStatus != pdPASS )
-					Serial.println( "vTask_GPS: xStatus : Could not send to the queue: xQueue_Dados_GPS.\r\n" );
+				if(xStatus == pdPASS)
+					Serial.println("vTask_GPS:	xStatus	sent: xQueue_Dados_GPS");
 				else
-					Serial.println("vTask_GPS	xStatus	sent: xQueue_Dados_GPS");
+					Serial.println("vTask_GPS:	xStatus : Could not send to the queue: xQueue_Dados_GPS.\r\n");
 			}
+			xSemaphoreGive(xMutex);
+		//FIM MUTEX
+		}
+		else{
+			xSendStructure.velc	= 0;
+			xStatus = xQueueSendToBack(xQueue_Dados_GPS, &xSendStructure, xTicksToWait);
+			if( xStatus != pdPASS )
+				Serial.println( "vTask_GPS: xStatus : Could not send to the queue: xQueue_Dados_GPS.\r\n" );
+			else
+				Serial.println("vTask_GPS	xStatus	sent: xQueue_Dados_GPS");
+		}
 		count++;
 		Serial.print("vTask_GPS	count");
 		Serial.println(count);
