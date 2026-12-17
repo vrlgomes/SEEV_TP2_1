@@ -11,6 +11,7 @@ TP1: Pretende-se neste trabalho prático a implementação de um algoritmo que p
 LINK: (link do código do vídeo do youtube).
 
 */
+//Alteração: 		if (gps.hdop.isValid() && gps.hdop.hdop() < 8){
 
 #include "Arduino.h"
 #include <stdio.h>
@@ -1221,7 +1222,7 @@ static void vTask_GPS_init( void *pvParameters )
 			xStructure_HS_to_Send.velc		= 0;
 			vTaskDelay(xTicksToWait/10);
 		}
-		if (gps.hdop.isValid()){
+		if (gps.hdop.isValid() && gps.hdop.hdop() < 8){		//verificar que valores são razoavelmente bons
 			Serial.println("vTask_GPS_init	if (gps.hdop.isValid)");
 			page++;
 			vTaskDelay(xTicksToWait/10);
